@@ -35,19 +35,54 @@
           var clear = window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('reair-shell-') === 0; }).map(function (k) { return caches.delete(k); })); }) : Promise.resolve();
           Promise.all([unreg, clear]).catch(function () {}).then(function () { location.reload(); });
         }
+        // What went wrong, shown on the page if it stays empty, so a screenshot tells.
+        var errors = [];
+        function note(msg) {
+          if (errors.length < 8) errors.push(String(msg).slice(0, 400));
+        }
         window.addEventListener('error', function (e) {
           var t = e.target;
-          if (t && t.tagName === 'SCRIPT' && /assets\//.test(t.src)) repair();
+          if (t && t.tagName === 'SCRIPT' && /assets\//.test(t.src)) {
+            note('Script not loaded: ' + t.src);
+            repair();
+            return;
+          }
+          note((e.message || 'Error') + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno + ':' + e.colno : '') + (e.error && e.error.stack ? '\n' + e.error.stack.split('\n').slice(0, 4).join('\n') : ''));
         }, true);
+        window.addEventListener('unhandledrejection', function (e) {
+          var r = e.reason;
+          note('Promise: ' + (r && (r.stack || r.message) || r));
+        });
+        function show() {
+          var root = document.getElementById('root');
+          if (!root || root.firstChild) return;
+          var box = document.createElement('div');
+          box.style.cssText = 'position:fixed;inset:0;z-index:9;overflow:auto;padding:max(24px,env(safe-area-inset-top)) 20px 24px;color:#fff;font:13px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word';
+          var sw = navigator.serviceWorker && navigator.serviceWorker.controller ? 'sw' : 'no-sw';
+          var standalone = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) ? 'app' : 'browser';
+          box.textContent = 'REAIR did not start.\n\n' + (errors.join('\n\n') || 'No error reported.') + '\n\n' + navigator.userAgent + '\n' + sw + ' · ' + standalone + ' · ' + location.href + '\n';
+          var btn = document.createElement('button');
+          btn.textContent = 'Reset app and reload (your data stays)';
+          btn.style.cssText = 'display:block;margin-top:16px;padding:12px 16px;font:inherit;color:#1b1430;background:#fff;border:0;border-radius:10px';
+          btn.onclick = function () {
+            try { localStorage.removeItem(KEY); } catch (e) {}
+            repair();
+          };
+          box.appendChild(btn);
+          document.body.appendChild(box);
+        }
         window.addEventListener('load', function () {
           setTimeout(function () {
             var root = document.getElementById('root');
-            if (root && !root.firstChild) repair();
+            if (root && !root.firstChild) {
+              repair();
+              setTimeout(show, 1500);
+            }
           }, 6000);
         });
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-5gB0yHNj.js"></script>
+    <script type="module" crossorigin src="./assets/index-eexrX-Vl.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-Bn-9GC4S.css">
   </head>
   <body>
