@@ -40,6 +40,26 @@
         function note(msg) {
           if (errors.length < 8) errors.push(String(msg).slice(0, 400));
         }
+        // Errors also go out as an anonymous count, only for people who said yes to counting
+        // (settings.metricsConsent, see src/metrics.ts; same code and host). Path error/<where>/<hash>,
+        // title the first line of the message without addresses; once per kind and visit.
+        function report(where, msg) {
+          try {
+            var test = localStorage.getItem('reair.metrics.test') || '';
+            if (!test && (navigator.webdriver || location.hostname !== 'alexmckinley-dev.github.io')) return;
+            var d = JSON.parse(localStorage.getItem('reair.v1') || '{}');
+            if (!d || !d.settings || d.settings.metricsConsent !== true) return;
+            var title = String(msg || 'empty').split('\n')[0].replace(/https?:\/\/\S+/g, '').replace(/\s+@\s.*$/, '').slice(0, 120);
+            var h = 5381;
+            for (var i = 0; i < title.length; i++) h = ((h << 5) + h + title.charCodeAt(i)) | 0;
+            var path = 'error/' + where + '/' + (h >>> 0).toString(36);
+            if (sessionStorage.getItem('reair.reported.' + path)) return;
+            sessionStorage.setItem('reair.reported.' + path, '1');
+            var url = (test.indexOf('http') === 0 ? test : 'https://mcdev7.goatcounter.com') + '/count?p=' + encodeURIComponent(path) +
+              '&t=' + encodeURIComponent(title) + '&e=true&rnd=' + Math.random().toString(36).slice(2, 8);
+            fetch(url, { mode: 'no-cors', credentials: 'omit', keepalive: true, cache: 'no-store' }).catch(function () {});
+          } catch (e) {}
+        }
         window.addEventListener('error', function (e) {
           var t = e.target;
           if (t && t.tagName === 'SCRIPT' && /assets\//.test(t.src)) {
@@ -47,7 +67,12 @@
             repair();
             return;
           }
-          note((e.message || 'Error') + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno + ':' + e.colno : '') + (e.error && e.error.stack ? '\n' + e.error.stack.split('\n').slice(0, 4).join('\n') : ''));
+          // A picture or font that did not load is no crash.
+          if (t && t !== window && t.tagName) return;
+          var msg = e.message || (e.error && String(e.error)) || 'Error';
+          var root = document.getElementById('root');
+          if (root && root.firstChild) report('run', msg);
+          note(msg + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno + ':' + e.colno : '') + (e.error && e.error.stack ? '\n' + e.error.stack.split('\n').slice(0, 4).join('\n') : ''));
         }, true);
         window.addEventListener('unhandledrejection', function (e) {
           var r = e.reason;
@@ -56,6 +81,7 @@
         function show() {
           var root = document.getElementById('root');
           if (!root || root.firstChild) return;
+          report('start', errors[0]);
           var box = document.createElement('div');
           box.style.cssText = 'position:fixed;inset:0;z-index:9;overflow:auto;padding:max(24px,env(safe-area-inset-top)) 20px 24px;color:#fff;font:13px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word';
           var sw = navigator.serviceWorker && navigator.serviceWorker.controller ? 'sw' : 'no-sw';
@@ -82,7 +108,7 @@
         });
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-Dx5S39jd.js"></script>
+    <script type="module" crossorigin src="./assets/index-DtiV9nlv.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-Bn-9GC4S.css">
   </head>
   <body>
