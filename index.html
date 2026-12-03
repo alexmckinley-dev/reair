@@ -18,13 +18,15 @@
     <style>@font-face{font-family:Alcubierre;src:url(./fonts/Alcubierre.otf)format("opentype");font-display:swap}html,body{background:#1b1430;height:100%;margin:0}</style>
     <script>
       // Self-repair: if the app's code does not load or the page stays empty,
-      // forget the stored app (not the music, not your data) and load afresh. Once per visit.
+      // forget the stored app (not the music, not your data) and load afresh.
       (function () {
         var KEY = 'reair.repair';
         function repair() {
           try {
-            if (!navigator.onLine || sessionStorage.getItem(KEY)) return;
-            sessionStorage.setItem(KEY, '1');
+            // At most once a minute: an app on the home screen keeps its session for days.
+            var last = +localStorage.getItem(KEY) || 0;
+            if (!navigator.onLine || Date.now() - last < 60000) return;
+            localStorage.setItem(KEY, String(Date.now()));
           } catch (e) {
             return;
           }
@@ -45,7 +47,7 @@
         });
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-D8y8ZAGx.js"></script>
+    <script type="module" crossorigin src="./assets/index-5gB0yHNj.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-Bn-9GC4S.css">
   </head>
   <body>
