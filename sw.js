@@ -1,11 +1,13 @@
 // REAIR service worker: makes the app work offline once it has been opened.
 // The lists below are filled in by the build (see vite.config.ts).
-const BUILD = "dcd36b7503fd";
-const SHELL = ["./","./assets/index-Bn-9GC4S.css","./assets/index-DtiV9nlv.js","./brand/enso.svg","./brand/headphones.svg","./brand/nose.svg","./brand/symbol.svg","./brand/wordmark.svg","./fonts/Alcubierre.otf","./icons/apple-touch-icon.png","./icons/favicon.svg","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./index.html","./manifest.webmanifest"];
+const BUILD = "4e2fc785ec78";
+const SHELL = ["./","./assets/index-5xU03YUg.css","./assets/index-B45tws6v.js","./brand/enso.svg","./brand/headphones.svg","./brand/nose.svg","./brand/symbol.svg","./brand/wordmark.svg","./fonts/Alcubierre.otf","./icons/apple-touch-icon.png","./icons/favicon.svg","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./index.html","./manifest.webmanifest"];
 const MEDIA = ["./audio/reactivate/01.mp3","./audio/reactivate/02.mp3","./audio/reactivate/03.mp3","./audio/reactivate/04.mp3","./audio/reactivate/05.mp3","./audio/reactivate/06.mp3","./audio/reactivate/07.mp3","./audio/reactivate/08.mp3","./audio/rebalance/intro.mp3","./audio/rebalance/main.mp3","./audio/rebalance/outro.mp3","./audio/recontrol/intro.mp3","./audio/recontrol/main.mp3","./audio/recontrol/outro.mp3","./audio/recover/intro.mp3","./audio/recover/main.mp3","./audio/recover/outro.mp3","./audio/reward.mp3"];
 
 const SHELL_CACHE = `reair-shell-${BUILD}`;
 // Music never changes, so it lives in its own cache and survives updates.
+// If a master is ever re-cut, rename the file (or bump this name): phones
+// keep the old cached copy otherwise, and the breath timing would drift.
 const MEDIA_CACHE = 'reair-media-v1';
 
 self.addEventListener('install', (event) => {
